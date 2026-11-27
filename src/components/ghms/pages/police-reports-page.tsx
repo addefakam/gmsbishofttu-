@@ -23,6 +23,7 @@ import {
   Users, UserCheck, UserMinus, AlertTriangle, Building2, BedDouble,
   CalendarDays, RefreshCw, Download, Clock,
   Globe, CreditCard, BarChart3, ArrowUp, ArrowDown, ArrowDownRight, ArrowUpRight,
+  PieChart as PieChartIcon, Table as TableIcon,
 } from "lucide-react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -164,6 +165,10 @@ export default function PoliceReportsPage() {
   // Sort key can be: name, address, guests, checkIns, checkOuts, matches, rooms
   const [sortKey, setSortKey] = useState<keyof ProviderRow>("guests");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
+  // Toggle between pie chart and table view for the Nationality
+  // Distribution card. Clicking the card title toggle, a slice of the
+  // pie, or the "View as Table" / "View as Chart" button flips this.
+  const [nationalityView, setNationalityView] = useState<"pie" | "table">("pie");
 
   const toggleSort = (key: keyof ProviderRow) => {
     if (sortKey === key) {
@@ -490,19 +495,106 @@ export default function PoliceReportsPage() {
             <div className="grid md:grid-cols-2 gap-4">
               {/* Nationality pie */}
               <Card>
-                <CardHeader className="pb-2"><CardTitle className="text-sm font-semibold flex items-center gap-2"><Globe className="size-4" /> {t('nationalityDistribution')}</CardTitle></CardHeader>
+                <CardHeader className="pb-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                      <Globe className="size-4" /> {t('nationalityDistribution')}
+                    </CardTitle>
+                    {data.nationalities.length > 0 && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setNationalityView(v => v === "pie" ? "table" : "pie")}
+                        className="h-7 gap-1.5 px-2 text-[11px]"
+                        title={nationalityView === "pie" ? t('viewAsTable') : t('viewAsChart')}
+                      >
+                        {nationalityView === "pie" ? <TableIcon className="size-3.5" /> : <PieChartIcon className="size-3.5" />}
+                        {nationalityView === "pie" ? t('viewAsTable') : t('viewAsChart')}
+                      </Button>
+                    )}
+                  </div>
+                </CardHeader>
                 <CardContent>
                   {data.nationalities.length > 0 ? (
-                    <ResponsiveContainer width="100%" height={300}>
-                      <PieChart>
-                        <Pie data={data.nationalities} dataKey="count" nameKey="name" cx="50%" cy="50%" outerRadius={100} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`} labelLine={true}>
-                          {data.nationalities.map((_, i) => (
-                            <Cell key={i} fill={COLORS[i % COLORS.length]} />
-                          ))}
-                        </Pie>
-                        <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8 }} />
-                      </PieChart>
-                    </ResponsiveContainer>
+                    nationalityView === "pie" ? (
+                      <ResponsiveContainer width="100%" height={300}>
+                        <PieChart>
+                          <Pie
+                            data={data.nationalities}
+                            dataKey="count"
+                            nameKey="name"
+                            cx="50%"
+                            cy="50%"
+                            outerRadius={100}
+                            label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                            labelLine={true}
+                            // Clicking a slice flips to the table view so the
+                            // officer can see the per-nationality breakdown as
+                            // rows (easier to scan than pie slices for many
+                            // nationalities).
+                            onClick={() => setNationalityView("table")}
+                            cursor="pointer"
+                          >
+                            {data.nationalities.map((_, i) => (
+                              <Cell key={i} fill={COLORS[i % COLORS.length]} />
+                            ))}
+                          </Pie>
+                          <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8 }} />
+                        </PieChart>
+                      </ResponsiveContainer>
+                    ) : (
+                      <div className="space-y-1.5">
+                        <p className="text-[10px] text-muted-foreground italic">
+                          {t('nationalityTableHint')}
+                        </p>
+                        <div className="overflow-x-auto rounded-md border">
+                          <Table>
+                            <TableHeader>
+                              <TableRow>
+                                <TableHead className="w-10 text-right">#</TableHead>
+                                <TableHead>{t('thNationality', 'Nationality')}</TableHead>
+                                <TableHead className="text-right">{t('thGuests', 'Guests')}</TableHead>
+                                <TableHead className="text-right">{t('thPercentage', '%')}</TableHead>
+                                <TableHead className="w-32">{t('thShare', 'Share')}</TableHead>
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {data.nationalities.map((n, i) => {
+                                const total = data.nationalities.reduce((s, x) => s + x.count, 0);
+                                const pct = total > 0 ? (n.count / total) * 100 : 0;
+                                return (
+                                  <TableRow key={`${n.name}-${i}`}>
+                                    <TableCell className="text-right text-xs text-muted-foreground">{i + 1}</TableCell>
+                                    <TableCell className="text-xs font-medium">
+                                      <span className="flex items-center gap-1.5">
+                                        <span aria-hidden className={`inline-block h-2 w-2 rounded-full`} style={{ backgroundColor: COLORS[i % COLORS.length] }} />
+                                        {n.name || t('unknownNationality', 'Unknown')}
+                                      </span>
+                                    </TableCell>
+                                    <TableCell className="text-right text-xs font-semibold tabular-nums">{n.count}</TableCell>
+                                    <TableCell className="text-right text-xs tabular-nums">{pct.toFixed(1)}%</TableCell>
+                                    <TableCell>
+                                      <InlineBar value={n.count} max={data.nationalities[0].count} color="bg-primary" />
+                                    </TableCell>
+                                  </TableRow>
+                                );
+                              })}
+                              {/* Total footer row */}
+                              <TableRow className="border-t-2 bg-muted/30 font-semibold">
+                                <TableCell colSpan={2} className="text-xs uppercase tracking-wider text-muted-foreground">
+                                  {t('total')}
+                                </TableCell>
+                                <TableCell className="text-right text-xs tabular-nums">
+                                  {data.nationalities.reduce((s, x) => s + x.count, 0)}
+                                </TableCell>
+                                <TableCell className="text-right text-xs tabular-nums">100.0%</TableCell>
+                                <TableCell />
+                              </TableRow>
+                            </TableBody>
+                          </Table>
+                        </div>
+                      </div>
+                    )
                   ) : (
                     <div className="flex h-[300px] items-center justify-center text-sm text-muted-foreground">{t('emptyNationality')}</div>
                   )}

@@ -3422,7 +3422,16 @@
     "throoms": "Kutaa",
     "thstays": "Turtii",
     "thsuspectMatches": "Wal-makii Sakatta'ii",
-    "thtotal": "Walumaagalatti"
+    "thtotal": "Walumaagalatti",
+    "viewAsTable": "Akka Gabatee ilaali",
+    "viewAsChart": "Akka Chariti ilaali",
+    "nationalityTableHint": "Deebi'uu fi xuruura pie chartti qabiyyee \"Akka Chariti ilaali\" cuqaasi.",
+    "thNationality": "Lammummaa",
+    "thGuests": "Daldalloowwan",
+    "thPercentage": "%",
+    "thShare": "Qooda",
+    "unknownNationality": "Hin beekamne",
+    "total": "Waliigalaa"
   },
   "policeIntelligence": {
     "pageTitle": "Intelligence Center",

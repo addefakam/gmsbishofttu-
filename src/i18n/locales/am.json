@@ -3039,7 +3039,16 @@
     "throoms": "ክፍሎች",
     "thstays": "ቆይታዎች",
     "thsuspectMatches": "የጥፋት ግኝቶች",
-    "thtotal": "ጠቅላላ"
+    "thtotal": "ጠቅላላ",
+    "viewAsTable": "እንደ ሠንጠረዥ አሳይ",
+    "viewAsChart": "እንደ ግራፍ አሳይ",
+    "nationalityTableHint": "ወደ ኬክ ግራፍ ለመመለስ \"እንደ ግራፍ አሳይ\" ይጫኑ።",
+    "thNationality": "ዜግነት",
+    "thGuests": "እንግዶች",
+    "thPercentage": "%",
+    "thShare": "ቅናሽ",
+    "unknownNationality": "ያልታወቀ",
+    "total": "ድምር"
   },
   "policeIntelligence": {
     "pageTitle": "የመረጃ ማዕከል",

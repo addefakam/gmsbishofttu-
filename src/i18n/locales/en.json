@@ -3146,7 +3146,16 @@
     "throoms": "Rooms",
     "thstays": "Stays",
     "thsuspectMatches": "Suspect Matches",
-    "thtotal": "Total"
+    "thtotal": "Total",
+    "viewAsTable": "View as Table",
+    "viewAsChart": "View as Chart",
+    "nationalityTableHint": "Click \"View as Chart\" to switch back to the pie chart.",
+    "thNationality": "Nationality",
+    "thGuests": "Guests",
+    "thPercentage": "%",
+    "thShare": "Share",
+    "unknownNationality": "Unknown",
+    "total": "Total"
   },
   "policeIntelligence": {
     "pageTitle": "Intelligence Center",
